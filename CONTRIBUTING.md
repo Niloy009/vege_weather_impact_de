@@ -22,7 +22,7 @@ Please adhere to the [Contributor Covenant Code of Conduct](CONDUCT.md) in all i
    - **Conda**:
      ```bash
      conda env create -f environment.yml
-     conda activate rse-group-1
+     conda activate vege
      ```
    - **pip/virtualenv**:
      ```bash
