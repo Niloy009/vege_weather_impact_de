@@ -56,8 +56,7 @@ This study aims to investigate how weather variability affects vegetable product
    - State-level yearly trend detection and visualization (`trend_analysis.py`).
 7. **Workflow Orchestration**:
    - End-to-end pipeline managed by Snakemake using `Snakefile` and `config.yaml`.
-8. **Testing & Quality**:
-   - Comprehensive pytest suite covering all modules under `/tests`.
+
 
 ---
 ## 📊 Data
