@@ -1,0 +1,189 @@
+configfile: "workflow/config.yaml"
+
+SCENARIOS = ["outdoor", "protected"]
+REGIONS = config["samples"]["regions"]
+START_YEAR = config["years"]["start"]
+END_YEAR = config["years"]["end"]
+
+
+rule all:
+    input:
+        # 1) Preprocessed vegetables
+        *expand("data/cleaned_vegetable_{scenario}.csv", scenario=SCENARIOS),
+
+        # 2) Preprocessed weather
+        config["data"]["cleaned"]["weather"],
+
+        # 3) Efficiency calculations
+        *expand("data/vegetables_efficiency_{scenario}.csv", scenario=SCENARIOS),
+
+        # 4) Top-5 crops per region
+        *expand("data/top5_{scenario}_{region}.csv", scenario=SCENARIOS, region=REGIONS),
+
+        # 5) Merged RQ1 & RQ2 (single files)
+        "data/merged_outdoor_weather.csv",
+        "data/merged_protected_weather.csv",
+
+        # 6) Weather anomalies
+        config["data"]["anomalies"]["weather"],
+
+        # 7) Analysis result directories
+        "results/corr/rq1/rq1_corr_summary.csv",
+        "results/reg/rq1/req1_regression_all.csv",
+        "results/reg/rq1/req1_regression_crop.csv",
+        "results/corr/rq2/rq2_corr_summary.csv",
+        "results/reg/rq2/rq2_regression_all.csv",
+        "results/reg/rq2/rq2_regression_crop.csv",
+
+        # 8) Trend-analysis directories
+        directory("results/trends/aggregated"),
+        directory("results/trends/results"),
+        directory("results/trends/figures")
+
+
+
+
+# Clean raw vegetable data for each scenario.
+rule preprocess_vegetable:
+    input:
+        "data/vegetable_growing_{scenario}_regional.xlsx"
+    output:
+        "data/cleaned_vegetable_{scenario}.csv"
+    shell:
+        """python src/vegetable_data_preprocess.py \
+          --input {input} \
+          --output {output}"""
+
+# Combine regional rain, sun, temp into one cleaned weather CSV.
+rule preprocess_weather:
+    input:
+        rain = "data/regional_averages_rain_mm.xlsx",
+        sun  = "data/regional_averages_sun_h.xlsx",
+        temp = "data/regional_averages_temp_C.xlsx"
+    output:
+        cleaned = config["data"]["cleaned"]["weather"]
+    shell:
+        """python src/weather_data_preprocess.py \
+          --rain-path {input.rain} \
+          --sun-path  {input.sun} \
+          --temp-path {input.temp} \
+          --start-year {START_YEAR} \
+          --end-year   {END_YEAR} \
+          --output {output.cleaned}"""
+
+# Compute yield efficiency for each scenario
+rule compute_efficiency:
+    input:
+        "data/cleaned_vegetable_{scenario}.csv"
+    output:
+        "data/vegetables_efficiency_{scenario}.csv"
+    shell:
+        """python src/compute_efficiency.py \
+          --input {input} \
+          --output {output}"""
+
+# Select top-5 crops per scenario & region.
+rule identify_top_crops:
+    input:
+        "data/vegetables_efficiency_{scenario}.csv"
+    output:
+        "data/top5_{scenario}_{region}.csv"
+    shell:
+        """python src/identify_top_crops.py \
+          --input {input} \
+          --region   {wildcards.region} \
+          --output  {output}"""
+
+# Calculate anomalies from cleaned weather.
+rule weather_anomaly:
+    input:
+        config["data"]["cleaned"]["weather"]
+    output:
+        config["data"]["anomalies"]["weather"]
+    shell:
+        """python src/weather_anomaly_calculation.py \
+          --input {input} \
+          --output {output}"""
+
+# Merge outdoor top-5 & weather anomalies for RQ1.
+rule merge_rq1:
+    input:
+        top5    = expand("data/top5_outdoor_{region}.csv", region=REGIONS),
+        weather = config["data"]["anomalies"]["weather"]
+    output:
+        "data/merged_outdoor_weather.csv"
+    shell:
+        """python src/data_process_rq1_outdoor.py \
+          --top5    {input.top5} \
+          --weather {input.weather} \
+          --output  {output}"""
+
+# Merge protected top-5 & weather anomalies for RQ2.
+rule merge_rq2:
+    input:
+        top5    = expand("data/top5_protected_{region}.csv", region=REGIONS),
+        weather = config["data"]["anomalies"]["weather"]
+    output:
+        "data/merged_protected_weather.csv"
+    shell:
+        """python src/data_process_rq2_protected.py \
+          --top5    {input.top5} \
+          --weather {input.weather} \
+          --output  {output}"""
+
+# Correlation & regression for RQ1 (outdoor), per region.
+rule rq1_analysis:
+    input:
+        "data/merged_outdoor_weather.csv"
+    output:
+        corr     = "results/corr/rq1/rq1_corr_summary.csv",
+        reg_all  = "results/reg/rq1/req1_regression_all.csv",
+        reg_crop = "results/reg/rq1/req1_regression_crop.csv",
+        figures  = directory("results/figures/rq1")
+    shell:
+        """python src/rq1_analysis.py \
+          --input  {input} \
+          --corr   {output.corr} \
+          --reg_all  {output.reg_all} \
+          --reg_crop {output.reg_crop} \
+          --figures  {output.figures}"""
+
+# Correlation & regression for RQ2 (protected), per region.
+rule rq2_analysis:
+    input:
+        "data/merged_protected_weather.csv"
+    output:
+        corr     = "results/corr/rq2/rq2_corr_summary.csv",
+        reg_all  = "results/reg/rq2/rq2_regression_all.csv",
+        reg_crop = "results/reg/rq2/rq2_regression_crop.csv",
+        figures  = directory("results/figures/rq2")
+    shell:
+        """python src/rq2_analysis.py \
+          --input  {input} \
+          --corr   {output.corr} \
+          --reg_all  {output.reg_all} \
+          --reg_crop {output.reg_crop} \
+          --figures  {output.figures}"""
+
+# Trend analysis on outdoor vegetables.
+rule trend_analysis:
+    input:
+        "data/cleaned_vegetable_outdoor.csv"
+    output:
+        aggregated = directory("results/trends/aggregated"),
+        results    = directory("results/trends/results"),
+        figures    = directory("results/trends/figures")
+    shell:
+        """python src/trend_analysis.py \
+          --cleaned        {input} \
+          --aggregated_dir {output.aggregated} \
+          --results_dir    {output.results} \
+          --figures_dir    {output.figures}"""  
+
+# Deleting all the results and output files
+rule clean_all:
+    message: "Deleting all results and output files..."
+    shell:
+        """
+        rm -rf data/*.csv  results
+        """

@@ -1,0 +1,17 @@
+# Core data wrangling & I/O
+pandas>=1.3.0
+numpy>=1.21.0
+openpyxl>=3.0.0
+
+# Statistical computation & machine learning
+statsmodels>=0.13.0
+scikit-learn>=1.0.0
+
+# Plotting
+matplotlib>=3.4.0
+
+# Workflow engine
+snakemake>=7.0.0
+
+# Testing
+pytest>=7.0.0

@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or data pipeline, please cite it as follows:"
+title: "The Impact of Weather on Outdoor and Protected Vegetable Cultivation in Brandenburg (2010–2024)"
+authors:
+  - family-names: "Saha Roy"
+    given-names: "Niloy"
+    affiliation: "University of Potsdam"
+    orcid: "https://orcid.org/0009-0006-3443-2903"  
+  - family-names: "Tarmale"
+    given-names: "Sudarshan"
+    affiliation: "University of Potsdam"
+    orcid: "https://orcid.org/0009-0008-1425-5625" 
+  - family-names: "Rahman"
+    given-names: "Mohammad Mustafizur"
+    affiliation: "University of Potsdam"
+    orcid: "https://orcid.org/0009-0003-4702-7534" 
+version: "1.0.0"
+date-released: "2025-07-20"
+repository-code: "https://gitup.uni-potsdam.de/saharoy/vegetable_yields_weather_impacts"
+license: "MIT"
+keywords:
+  - agriculture
+  - climate anomalies
+  - Weather impact
+  - data analysis
+  - regression modeling
+  - Germany
+  - Outdoor vegetables
+  - Protected vegetables
+  - Brandenburg
+  - Snakemake

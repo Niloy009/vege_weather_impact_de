@@ -1,0 +1,12 @@
+# Snakemake-specific
+.snakemake/
+.snakemake_timestamp
+.locks/
+
+__pycache__/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pytest cache
+.pytest_cache/

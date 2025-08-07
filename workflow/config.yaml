@@ -1,0 +1,46 @@
+data:
+  raw:
+    vegetable_outdoor: "data/vegetable_growing_outdoor_regional.xlsx"
+    vegetable_protected: "data/vegetable_growing_under_protactive_regional.xlsx"
+    weather:
+      rain: "data/regional_averages_rain_mm.xlsx"
+      sun: "data/regional_averages_sun_h.xlsx"
+      temp: "data/regional_averages_temp_C.xlsx"
+  cleaned:
+    vegetable_outdoor: "data/cleaned_vegetable_outdoor.csv"
+    vegetable_protected: "data/cleaned_vegetable_protected.csv"
+    weather: "data/cleaned_weather_combined_2010_2024.csv"
+  efficiency:
+    outdoor: "data/vegetables_efficiency_outdoor.csv"
+    protected: "data/vegetables_efficiency_protected.csv"
+  top5:
+    outdoor: "data/top5_outdoor_{region}.csv"
+    protected: "data/top5_protected_{region}.csv"
+  merged:
+    outdoor: "data/merged_outdoor_weather.csv"
+    protected: "data/merged_protected_weather.csv"
+  anomalies:
+    weather: "data/weather_anomalies_annual.csv"
+
+results:
+  corr:
+    rq1: "results/corr/rq1"
+    rq2: "results/corr/rq2"
+  reg:
+    rq1: "results/reg/rq1"
+    rq2: "results/reg/rq2"
+  figures:
+    rq1: "results/figures/rq1"
+    rq2: "results/figures/rq2"
+  trends:
+    aggregated: "results/aggregated_trends"
+    results: "results/rq3"
+    figures: "results/figures/rq3"
+
+samples:
+  regions:
+    - Brandenburg
+
+years:
+  start: 2010
+  end: 2024
